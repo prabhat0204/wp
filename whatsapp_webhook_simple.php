@@ -6,7 +6,13 @@ $logFile = getenv('WEBHOOK_LOG_FILE') ?: __DIR__ . '/webhook.log';
 
 function writeLog(string $message): void {
     global $logFile;
-    file_put_contents($logFile, '[' . date('c') . '] ' . $message . PHP_EOL, FILE_APPEND);
+    $line = '[' . date('c') . '] ' . $message;
+    // Write to configured file (if writable) for local debugging
+    if (!empty($logFile)) {
+        @file_put_contents($logFile, $line . PHP_EOL, FILE_APPEND);
+    }
+    // Also send to stderr so Render (and most PaaS) capture it in service logs
+    error_log($line);
 }
 
 function getQueryValue(array $params, array $keys): string {
