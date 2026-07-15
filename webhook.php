@@ -1,0 +1,6 @@
+<?php
+$verifyToken=getenv('VERIFY_TOKEN')?:'tttt';
+$host=getenv('DB_HOST');$db=getenv('DB_NAME');$user=getenv('DB_USER');$pass=getenv('DB_PASS');$charset='utf8mb4';
+function l($m){error_log($m);} 
+if($_SERVER['REQUEST_METHOD']==='GET'){ $mode=$_GET['hub.mode']??$_GET['hub_mode']??''; $token=$_GET['hub.verify_token']??$_GET['hub_verify_token']??''; $challenge=$_GET['hub.challenge']??$_GET['hub_challenge']??''; if($mode==='subscribe'&&$token===$verifyToken){header('Content-Type:text/plain');echo $challenge;exit;} http_response_code(403); exit;}
+if($_SERVER['REQUEST_METHOD']==='POST'){ $raw=file_get_contents('php://input'); l($raw); if($host){ try{$pdo=new PDO("mysql:host=$host;dbname=$db;charset=$charset",$user,$pass); $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION); $st=$pdo->prepare('INSERT INTO logs(type,payload,response,created_at) VALUES(?,?,?,NOW())'); $st->execute(['whatsapp_webhook',$raw,json_encode(['status'=>'ok'])]); }catch(Exception $e){l($e->getMessage());}} header('Content-Type:application/json'); echo json_encode(['status'=>'ok']); exit;} echo json_encode(['status'=>'ready']);

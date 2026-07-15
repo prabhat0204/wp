@@ -1,0 +1,1 @@
+Deploy on Render Docker runtime. Set env vars VERIFY_TOKEN DB_HOST DB_NAME DB_USER DB_PASS.
